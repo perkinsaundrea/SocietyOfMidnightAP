@@ -1,0 +1,57 @@
+Fading child objects script
+//SCRIPT FOR FADING BACKGROUNDS ON TRIGGER ENTER AND EXIT
+//FADES CHILDREN OF EMPTY GAME OBJECT
+
+using UnityEngine;
+public class fade : MonoBehaviour
+{
+    
+    //alpha is transparenc
+    public float alpha = 1.0f;
+    
+    //how fast it fades
+    public float fadeSpeed = 1.5f;
+
+    //all sprites have a "base color" which is usually just white. It doesn't make the sprite itself white
+    Color targetColor;
+
+
+
+    //start out with sprite looking regular
+    void Start()
+    {
+        targetColor = Color.white;
+    }
+
+    // update sprite renderer color
+    void Update()
+    {
+        // loop thru all children objects
+        for (int i = 0; i < transform.childCount; i++)
+        {
+            // change transparency of children objects
+            transform.GetChild(i).GetComponent<SpriteRenderer>().color = Color.Lerp(transform.GetChild(i).GetComponent<SpriteRenderer>().color, targetColor, fadeSpeed * Time.deltaTime);
+        }
+    }
+
+    //fade out on trigger enter
+    void OnTriggerEnter2D(UnityEngine.Collider2D other)
+    {
+        if (other.GetComponent<playerMovement>() != null) 
+        {
+            targetColor = new Color (1,1,1,0);
+        }
+
+    }
+
+    //fade back in on trigger exit
+    void OnTriggerExit2D(UnityEngine.Collider2D other)
+    {
+        if (other.GetComponent<playerMovement>() != null)
+        {
+            targetColor = new Color(1, 1, 1, alpha);
+        }
+    }
+
+
+}
