@@ -1,0 +1,32 @@
+Movement Script 
+//basic 2D movement script
+
+using UnityEngine;
+
+public class playerMovement : MonoBehaviour
+{
+    //speed variable
+    public float speed = 50f;
+
+    //needs rigid to move
+    private Rigidbody2D rb;
+
+    void Start()
+    {
+        //call on player's rigidbody
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        //horizontal movement
+        float moveHorizontal = Input.GetAxis("Horizontal");
+
+        //vertical movement
+        float moveVertical = Input.GetAxis("Vertical");
+
+        //speed or velocity
+        rb.linearVelocity = new Vector3(moveHorizontal, moveVertical, speed);
+    }
+}
