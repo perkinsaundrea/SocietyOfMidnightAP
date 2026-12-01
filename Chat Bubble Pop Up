@@ -1,0 +1,49 @@
+Chat Bubble Pop Up Script
+using UnityEngine;
+using TMPro;
+using System.Collections;
+using Unity.VisualScripting;
+
+public class chatBubble : MonoBehaviour
+{
+    public TextMeshProUGUI textObject;
+    public float wordSpeed = .5f;
+    public GameObject bubbleCanvas;
+    public string text;
+
+    //deactivate
+    private void Start()
+    {
+        bubbleCanvas.SetActive(false);
+    }
+
+    //types left to right at certain speed
+    IEnumerator type()
+    {
+        foreach (char letter in text)
+        {
+            textObject.text += letter;
+            yield return new WaitForSeconds(wordSpeed);
+        }
+    }
+
+    // bubble appears when entering collision area
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        StartCoroutine(type());
+        bubbleCanvas.SetActive(true);
+    }
+
+    // bubble disappears when exiting collision area
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        bubbleCanvas.SetActive(false);
+        textObject.text = "";
+    }
+
+}
+
+
+
+
+
