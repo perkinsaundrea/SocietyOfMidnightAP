@@ -1,0 +1,274 @@
+Pause Menu Script
+//USES OLD INPUT SYSTEM
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+
+public class pauseMenu : MonoBehaviour
+{
+    //Game Menus
+
+    [Header("Menus")]
+    [SerializeField] public GameObject mainMenu;
+    [SerializeField] public GameObject pausemenu;
+    [SerializeField] public GameObject settingsmenu;
+    [SerializeField] public GameObject avSettingsMenu;
+    [SerializeField] public GameObject controlsMenu;
+
+    //Game UI
+
+    [Header("UI")]
+    [SerializeField] public GameObject hudUI;
+    [SerializeField] public GameObject journalUI;
+    [SerializeField] public GameObject clockUI;
+    
+    //PopUp Menus 
+
+    [Header("Pop-Ups")]
+    [SerializeField] public GameObject aysPop;
+    [SerializeField] public GameObject quitGamePop;
+    [SerializeField] public GameObject loadGamePop;
+    [SerializeField] public GameObject saveQuitPop;
+    [SerializeField] public GameObject noSavePop;
+    [SerializeField] public GameObject newGamePop;
+
+    //bools checking to see if game is paused, if player hit ESC, if player clicked the HUD Settings, and if the main menu is active
+
+    [Header("Bools")]
+    public static bool isPaused;
+    public static bool hitEsc;
+    public static bool hudHit;
+    public static bool mmActive;
+
+
+    //check and see if pause menu is inactive or unassigned
+    void Start()
+    {
+        //game not paused & esc not hit until player hits esc
+        isPaused = false;
+        hitEsc = false;
+
+        //HUD not hit yet
+
+        hudHit = true;
+
+        //checks to see if there is a pause menu 
+
+        if (pausemenu == null)
+        {
+            Debug.LogError("Pause menu not assigned!");
+        }
+        else
+        {
+            pausemenu.SetActive(false);
+            Debug.Log("Pause menu initialized.");
+        }
+    }
+
+
+    // Checking to see if escape key is pressed to initiate pause menu open or close and making sure main menu isnt active
+    void Update()
+    {
+        //if player hits ESC and the main menu isn't active
+        if (Input.GetKeyUp(KeyCode.Escape) && !mmActive)
+        {
+            //esc hit
+            hitEsc = true;
+
+            //turn off hud variables
+            hudHit = false;
+            mmActive = false;
+
+            //checks to see if game should pause or resume
+            if (isPaused)
+            {
+                ResumeGame();
+                Debug.Log("Escape key pressed. Resume Game");
+            }
+            else
+            {
+                PauseGame();
+                Debug.Log("Escape key pressed. Pause Game");
+            }
+        }
+
+        else if (mainMenu.activeSelf)
+        {
+            mmActive = true;
+            hudHit = false;
+            hitEsc = false;
+            hudUI.SetActive(false);
+            pausemenu.SetActive(false);
+            Debug.Log("main menu activated.");
+        }
+
+        else if (hudUI.activeSelf)
+        {
+            hudHit = true;
+            mmActive = false;
+            hitEsc = false;
+            pausemenu.SetActive(false);
+            mainMenu.SetActive(false);
+            Debug.Log("HUD activated.");
+        }
+    }
+
+Pause Menu
+   public void PauseGame()
+    {
+            pausemenu.SetActive(true);
+            Time.timeScale = 0f;
+            isPaused = true;
+            hudUI.SetActive(false);
+            mainMenu.SetActive(false);
+    }
+
+//resumes game by disabling pause menu, resetting time scale to 1, and setting bool to false. reactivates HUD
+Resume Game
+  public void ResumeGame()
+    {
+        pausemenu.SetActive(false);
+        Time.timeScale = 1f;
+        isPaused = false;
+        hudUI.SetActive(true);
+    }
+
+Game Settings pt 1
+    //settings manager
+    public void GameSettings()
+    {   
+        //if player hits escape to open settings through pause menu
+        if (hitEsc && isPaused && !mmActive && !hudHit)
+        {
+            hudHit = false;
+            hitEsc = true;
+            pausemenu.SetActive(false);
+            Time.timeScale = 0f;
+            isPaused = true;
+            settingsmenu.SetActive(true);
+        }
+
+        //if player opens settings through HUD
+        else if (hudHit && !isPaused && !mmActive)
+        {
+            hitEsc = false;
+            Time.timeScale = 0f;
+            settingsmenu.SetActive(true);
+            pausemenu.SetActive(false);
+            hudUI.SetActive(false);
+            Debug.Log("Settings Accessed Through HUD");
+        }
+
+        //if player opens settings through main menu 
+        else if (mmActive && !hitEsc && !isPaused && !hudUI)
+        {
+            Time.timeScale = 1f;
+            mainMenu.SetActive(false);
+            settingsmenu.SetActive(true);
+            mmActive = true;
+            hitEsc = false;
+            hudHit = false;
+        }
+
+    }
+
+Game Settings pt 2
+    //can only be accessed through the settings menu. Deactivates settings menu and reactivates menu based how the player accessed the settings
+    public void goBackSettings()
+    {
+        if (hudHit)
+        {
+            hudHit = true;
+            hitEsc = false;
+            mmActive = false;
+            hudUI.SetActive(true);
+            Time.timeScale = 1f;
+            isPaused = false;
+            settingsmenu.SetActive(false);
+            pausemenu.SetActive(false);
+            Debug.Log("back to HUD");
+        }
+
+        else if (hitEsc)
+        {
+            hitEsc = true;
+            hudHit = false;
+            mmActive = false;
+            pausemenu.SetActive(true);
+            Time.timeScale = 0f;
+            isPaused = true;
+            settingsmenu.SetActive(false);
+            hudUI.SetActive(false);
+            Debug.Log("back to pause");
+        }
+
+        else if (mmActive)
+        {
+            mmActive = true;
+            hitEsc = false;
+            hudHit = false;
+            mainMenu.SetActive(true);
+            Time.timeScale = 1f;
+            isPaused = false;
+            pausemenu.SetActive(false);
+            hudUI.SetActive(false);
+            settingsmenu.SetActive(false);
+            Debug.Log("back to main menu");
+        }
+    }
+
+Game Settings pt 3
+    //can only be accessed through the audio video settings menu. Deactivates avSettings menu and reactivates settings menu while checking to see if the game is paused
+    public void goBackAV()
+    {
+        if (isPaused)
+        {
+            Time.timeScale = 0f;
+        }
+        settingsmenu.SetActive(true);
+        avSettingsMenu.SetActive(false);
+    }
+
+    //can only be accessed through the controls menu. Deactivates controls menu and reactivates settings menu while checking to see if the game is paused
+    public void goBackControls()
+    {
+        if (isPaused)
+        {
+            Time.timeScale = 0f;
+        }
+        settingsmenu.SetActive(true);
+        controlsMenu.SetActive(false);
+    }
+
+    //pulls up an "Are You Sure?" while maintaining all pause menu atributes
+    public void MainMenu()
+    {
+        aysPop.SetActive(true);
+        Time.timeScale = 0;
+        isPaused = true;
+        mmActive = false;
+        hudHit = false;
+        hitEsc = true;
+    }
+
+Quit Game
+    //quit game
+    public void quitGame()
+    {
+        Application.Quit();
+    }
+
+    //goes back to main menu, resumes time scale and deactivate pause menu attributes.
+    public void AreYouSure()
+    {
+        mainMenu.SetActive(true);
+        aysPop.SetActive(false);
+        Time.timeScale = 1;
+        isPaused = false;
+        mmActive = true;
+        hudHit = false;
+        hitEsc = false;
+        pausemenu.SetActive(false);
+    }
+        
+}
